@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>TurniketAI — Metro Turniketləri üçün AI Texniki Köməkçi</title>
+<meta name="claude:search" content="TurniketAI metro turniketlərinin nasazlıqlarını analiz edən Azərbaycan dilində tədris prototipi. Dashboard, turniket siyahısı, nasazlıq jurnalı, AI texniki köməkçi çatı, tarixçə və hesabatlar var. Tünd göy dark mode idarəetmə paneli (admin dashboard) kimi görünür.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a1226;--panel:#111c3a;--panel2:#16254b;--line:#233664;--txt:#f1f5ff;--mut:#93a4cf;--blue:#3b82f6;--blue2:#60a5fa;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="dark"]):is([data-theme="light"]){--bg:#eef3fc;--panel:#fff;--panel2:#f1f5fd;--line:#d5def0;--txt:#0f1d3f;--mut:#5a6b92}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+aside{width:250px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;flex:none;z-index:20}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;padding:4px 10px 16px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#1d4ed8);display:grid;place-items:center;font-style:normal}
+nav button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:11px 12px;border-radius:10px;color:var(--mut);cursor:pointer}
+nav button:hover{background:var(--panel2);color:var(--txt)}nav button.on{background:var(--blue);color:#fff}
+.side-foot{margin-top:auto;font-size:12px;color:var(--mut);padding:10px;border-top:1px solid var(--line)}
+main{flex:1;min-width:0;padding:22px 26px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:22px;flex:1}
+.burger{display:none;all:unset;cursor:pointer;font-size:24px;padding:4px 8px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h3{margin:0 0 12px;font-size:15px}
+.stat .n{font-size:32px;font-weight:700;margin-top:4px}.stat .l{color:var(--mut);font-size:13px}
+.stat{border-left:4px solid var(--blue)}.stat.ok{border-color:var(--ok)}.stat.bad{border-color:var(--bad)}.stat.warn{border-color:var(--warn)}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600}
+.b-ok{background:#22c55e26;color:#4ade80}.b-bad{background:#ef444426;color:#f87171}.b-warn{background:#f59e0b26;color:#fbbf24}.b-info{background:#3b82f626;color:var(--blue2)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+.scroll{overflow-x:auto}
+button.btn,select,input,textarea{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+button.btn{cursor:pointer;background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}button.btn:hover{filter:brightness(1.1)}
+button.btn.ghost{background:transparent;color:var(--txt);border-color:var(--line)}button.btn.sm{padding:5px 10px;font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bar input{flex:1;min-width:160px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}.tt:hover{border-color:var(--blue)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:460px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px}
+.m{max-width:86%;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.m.u{align-self:flex-end;background:var(--blue);border-color:var(--blue);color:#fff}
+.m h4{margin:8px 0 4px;font-size:13px;color:var(--blue2)}.m ul{margin:0;padding-left:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.chips button:hover{color:var(--txt);border-color:var(--blue)}
+.send{display:flex;gap:8px}.send textarea{flex:1;resize:none;height:48px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:18px}.tl div{position:relative;margin-bottom:16px}.tl div::before{content:"";position:absolute;left:-25px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.tl small{color:var(--mut)}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:50;padding:16px}.modal.on{display:grid}
+.modal .card{max-width:460px;width:100%}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{width:44px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--blue)}.sw.on::after{left:23px}
+.note{font-size:12px;color:var(--mut)}
+@media(max-width:820px){aside{position:fixed;left:-260px;transition:.25s}aside.open{left:0}.burger{display:block}main{padding:16px}}
+@media print{aside,.burger,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<aside id="side"><div class="logo"><i>🚇</i>TurniketAI</div><nav id="nav"></nav><div class="side-foot">Tədris prototipi. Real turniketlərə qoşulmur, yalnız məlumatlandırır.</div></aside>
+<main><header class="top"><button class="burger" id="burger" aria-label="Menyu">☰</button><h1 id="title"></h1><span class="pill" id="clock"></span></header><div id="view"></div></main>
+<div class="modal" id="modal"><div class="card" id="mbody"></div></div>
+<script>
+/* ===== Data layer (demo) ===== */
+const STATIONS=["Həzi Aslanov","Xətai","Nizami","28 May","Sahil","Gənclik","Nərimanov","Elmlər Akademiyası"];
+const CATS={reader:"Kart oxuyucu",mech:"Mexaniki",power:"Elektrik / enerji",soft:"Proqram / şəbəkə",disp:"Displey / siqnal",sensor:"Sensor"};
+const PRIO={crit:["Kritik","bad"],high:["Yüksək","warn"],mid:["Orta","info"],low:["Aşağı","ok"]};
+const ST={ok:["İşlək","ok","var(--ok)"],fault:["Nasaz","bad","var(--bad)"],check:["Baxış tələb edir","warn","var(--warn)"]};
+let TS=[],FAULTS=[],EVENTS=[];
+(function seed(){
+  const s=[...Array(8).fill("ok")];let k=1;
+  STATIONS.forEach((st,si)=>{for(let i=1;i<=6;i++){const id="T-"+String(k++).padStart(3,"0");
+    TS.push({id,station:st,no:i,status:"ok",last:"2026-12-"+String(10+((si+i)%9)).padStart(2,"0")});}});
+  const f=[[3,"fault","reader","high","Kart oxuyucu kartı tanımır"],[9,"fault","mech","mid","Qapı qolu ləng açılır"],[14,"check","soft","low","Şəbəkə əlaqəsində qısa kəsilmələr"],[22,"fault","power","crit","Enerji təchizatı qeyri-sabitdir"],[27,"check","disp","low","Displey yazısı solğun görünür"],[33,"check","sensor","mid","Keçid sensoru bəzən gec reaksiya verir"],[40,"fault","disp","mid","Yaşıl/qırmızı işıq siqnalı çaşqındır"],[45,"check","mech","low","Fırlanan hissədə səs"]];
+  f.forEach(([n,st,cat,p,t],i)=>{TS[n-1].status=st;FAULTS.push({id:100+i,ts:TS[n-1].id,cat,prio:p,text:t,date:"2026-12-"+String(12+i),state:"açıq"});});
+  EVENTS=[["Nasazlıq qeydə alındı: T-022, enerji təchizatı","2026-12-19 08:42"],["Texniki baxış tamamlandı: T-017","2026-12-18 16:10"],["T-009 üçün qapı mexanizmi yoxlanışı planlaşdırıldı","2026-12-18 11:05"],["T-014 şəbəkə xəbərdarlığı","2026-12-17 21:30"],["T-031 nasazlığı həll olundu","2026-12-16 14:22"],["Aylıq profilaktik baxış başladı","2026-12-15 09:00"]].map(([t,d])=>({t,d}));
+})();
+const count=s=>TS.filter(t=>t.status===s).length;
+const catCounts=()=>Object.keys(CATS).map(c=>({k:CATS[c],v:FAULTS.filter(f=>f.cat===c).length}));
+const addEvent=t=>EVENTS.unshift({t,d:new Date().toISOString().slice(0,16).replace("T"," ")});
+
+/* ===== AI layer: provider interface (swap for real API) ===== */
+const KB=[
+ {cat:"power",prio:"crit",keys:["qığılcım","tüstü","yanıq","isti iy","elektrik","enerji","söndü","işıqlar yanmır","cərəyan","qısa qapanma"],
+  causes:["Enerji təchizatı bloku və ya kabel əlaqəsində problem","Qida sxemində həddindən artıq yüklənmə","Nəmlik və ya kontakt oksidləşməsi"],
+  checks:["Turniketə əl vurmayın, korpusu açmayın","Sərnişinləri yan keçidə yönləndirin","Dərhal növbətçi elektrik mütəxəssisinə məlumat verin"],danger:true},
+ {cat:"reader",prio:"high",keys:["kart","oxu","bilet","balans","tanımır","bip","qeyri-kontakt","nfc"],
+  causes:["Oxuyucu antenasının çirklənməsi və ya zədələnməsi","Kartın özünün sıradan çıxması","Oxuyucu modulu ilə idarəetmə lövhəsi arasında əlaqə xətası"],
+  checks:["Eyni kartı yaxındakı başqa turniketdə yoxlayın","Oxuyucu səthinin quru və təmiz olduğunu vizual yoxlayın","Başqa kartla sınaq edib nəticəni qeyd edin"]},
+ {cat:"mech",prio:"mid",keys:["qapı","qol","baryer","fırlan","sıx","ilişir","açılmır","bağlanmır","səs","cırıltı","ləng"],
+  causes:["Mexanizmdə yağlanma çatışmazlığı","Yad cisim və ya toz yığılması","Yay və ya dönmə oxunda yeyilmə"],
+  checks:["Keçid zonasında yad cisim olub-olmadığına baxın","Mexanizmə müdaxilə etməyin","Səsin növünü və tezliyini qeyd edin"]},
+ {cat:"soft",prio:"mid",keys:["şəbəkə","əlaqə","donur","yavaş","gec","proqram","xəta kodu","yenidən başla","offline"],
+  causes:["Şəbəkə kommutatorunda və ya kabeldə problem","Proqram təminatının donması","Server ilə sinxronlaşma gecikməsi"],
+  checks:["Eyni sıradakı digər turniketlərdə də oxşar hal olub-olmadığına baxın","Ekrandakı xəta kodunu yazın","Yenidən başlatmanı yalnız səlahiyyətli əməkdaş etsin"]},
+ {cat:"disp",prio:"low",keys:["ekran","displey","işıq","qırmızı","yaşıl","göstərici","solğun","yazı","siqnal"],
+  causes:["Displey və ya LED modulunun ömrünün bitməsi","Parlaqlıq tənzimləməsi problemi","Siqnal kabelində zəif kontakt"],
+  checks:["Hansı rəng və ya yazının göründüyünü dəqiq qeyd edin","Fotoşəkil çəkib tarixçəyə əlavə edin","Başqa turniketlə müqayisə edin"]},
+ {cat:"sensor",prio:"mid",keys:["sensor","keçid","aşkar","saymır","hiss","infraqırmızı","reaksiya"],
+  causes:["Sensor linzasının çirklənməsi","Sensorun yanlış kalibrasiyası","Kabel və ya bağlantı problemi"],
+  checks:["Sensor sahəsində maneə olub-olmadığına baxın","Bir neçə keçid sınağında nəticəni qeyd edin","Kalibrasiyanı yalnız mütəxəssis aparsın"]}
+];
+const AIProvider={
+  /* Real API üçün: bu funksiyanı server tərəfə (məs. /api/analyze) sorğu ilə əvəz edin. API açarını brauzerdə saxlamayın. */
+  async ask(text){
+    await new Promise(r=>setTimeout(r,650));
+    const q=text.toLocaleLowerCase("az");
+    let best=null,bs=0;
+    KB.forEach(r=>{const s=r.keys.filter(k=>q.includes(k)).length;if(s>bs){bs=s;best=r}});
+    if(!best)return{sure:false};
+    return{sure:bs>=2,rule:best,score:bs};
+  }
+};
+function renderAnswer(a,text){
+  if(!a.sure&&!a.rule)return`<b>Problemi dəqiq təsnif edə bilmədim.</b><p>Əlavə detal yazın: hansı turniketdir, nə görünür, nə eşidilir, nə vaxtdan başlayıb? Əmin olmadığım üçün işi texniki mütəxəssisə yönləndirməyi tövsiyə edirəm.</p>`;
+  const r=a.rule,[pl,pc]=PRIO[r.prio];
+  return`<span class="badge b-info">${CATS[r.cat]}</span> <span class="badge b-${pc}">Prioritet: ${pl}</span>
+  ${r.danger?'<p><b>⚠ Təhlükəsizlik:</b> Bu əlamətlər elektrik riskinə işarə edə bilər. Müdaxilə etməyin, dərhal mütəxəssisə bildirin.</p>':""}
+  <h4>Mümkün səbəblər</h4><ul>${r.causes.map(c=>`<li>${c}</li>`).join("")}</ul>
+  <h4>İlkin təhlükəsiz yoxlama</h4><ul>${r.checks.map(c=>`<li>${c}</li>`).join("")}</ul>
+  ${a.sure?"":'<p class="note">Əminlik aşağıdır, mütəxəssis rəyi lazımdır.</p>'}
+  <p class="note">Bu cavab yalnız məlumat xarakterlidir. Düzəliş işlərini səlahiyyətli texniki heyət aparır.</p>
+  <button class="btn sm" data-log="${r.cat}|${r.prio}">Nasazlıq kimi qeydə al</button>`;
+}
+
+/* ===== UI helpers ===== */
+const $=s=>document.querySelector(s);
+const badge=(t,c)=>`<span class="badge b-${c}">${t}</span>`;
+const sBadge=s=>badge(ST[s][0],ST[s][1]);
+function donut(data,size=170){
+  const tot=data.reduce((a,d)=>a+d.v,0)||1,R=60,C=2*Math.PI*R;let off=0;
+  const arcs=data.map(d=>{const l=d.v/tot*C,s=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${d.c}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;off+=l;return s}).join("");
+  return`<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 160 160" width="${size}" height="${size}" role="img" aria-label="Status paylanması">${arcs}<text x="80" y="86" text-anchor="middle" fill="currentColor" font-size="22" font-weight="700">${tot}</text></svg><div>${data.map(d=>`<div><span class="dot" style="background:${d.c}"></span>${d.k}: <b>${d.v}</b></div>`).join("")}</div></div>`;
+}
+function bars(data){
+  const m=Math.max(...data.map(d=>d.v),1),w=100/data.length;
+  return`<svg viewBox="0 0 400 190" width="100%" role="img" aria-label="Nasazlıq kateqoriyaları">${data.map((d,i)=>{const h=d.v/m*120;return`<rect x="${i*66+14}" y="${140-h}" width="40" height="${h}" rx="6" fill="var(--blue)"/><text x="${i*66+34}" y="${134-h}" text-anchor="middle" fill="currentColor" font-size="12">${d.v}</text><text x="${i*66+34}" y="160" text-anchor="middle" fill="var(--mut)" font-size="9">${d.k.split(" ")[0]}</text>`}).join("")}</svg>`;
+}
+function line(vals,labels){
+  const m=Math.max(...vals)+1,pts=vals.map((v,i)=>[20+i*(360/(vals.length-1)),150-v/m*120]);
+  return`<svg viewBox="0 0 400 180" width="100%" role="img" aria-label="Həftəlik nasazlıq tendensiyası"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--blue2)" stroke-width="3"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--blue)"/><text x="${p[0]}" y="172" text-anchor="middle" fill="var(--mut)" font-size="10">${labels[i]}</text>`).join("")}</svg>`;
+}
+const openModal=h=>{$("#mbody").innerHTML=h;$("#modal").classList.add("on")};
+const closeModal=()=>$("#modal").classList.remove("on");
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.dataset.close!==undefined)closeModal()});
+
+/* ===== Pages ===== */
+const PAGES={
+ dashboard:{t:"Dashboard",icon:"📊",r(){
+  const ok=count("ok"),f=count("fault"),c=count("check");
+  return`<div class="grid g4">
+   <div class="card stat"><div class="l">Turniketlərin ümumi sayı</div><div class="n">${TS.length}</div></div>
+   <div class="card stat ok"><div class="l">İşlək turniketlər</div><div class="n">${ok}</div></div>
+   <div class="card stat bad"><div class="l">Nasazlıq qeydə alınan</div><div class="n">${f}</div></div>
+   <div class="card stat warn"><div class="l">Texniki baxış tələb edən</div><div class="n">${c}</div></div></div>
+   <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Nasazlıqların statistik qrafiki</h3>${bars(catCounts())}</div>
+    <div class="card"><h3>Turniketlərin status göstəriciləri</h3>${donut([{k:"İşlək",v:ok,c:"#22c55e"},{k:"Nasaz",v:f,c:"#ef4444"},{k:"Baxış tələb edir",v:c,c:"#f59e0b"}])}</div>
+    <div class="card"><h3>Həftəlik tendensiya</h3>${line([3,5,2,6,4,7,5],["B.e","Ç.a","Çər","C.a","Cüm","Şən","Baz"])}</div>
+    <div class="card"><h3>Son texniki hadisələr</h3><div class="tl">${EVENTS.slice(0,5).map(e=>`<div>${e.t}<br><small>${e.d}</small></div>`).join("")}</div></div>
+   </div>`}},
+ turniketler:{t:"Turniketlər",icon:"🚪",r(){
+  return`<div class="bar"><input id="q" placeholder="Axtar: ID və ya stansiya"><select id="fs"><option value="">Bütün statuslar</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></div><div class="tgrid" id="tg"></div>`},
+  after(){const draw=()=>{const q=$("#q").value.toLowerCase(),s=$("#fs").value;
+    $("#tg").innerHTML=TS.filter(t=>(!s||t.status===s)&&(t.id+t.station).toLowerCase().includes(q)).map(t=>`<div class="tt" data-ts="${t.id}"><b>${t.id}</b><div class="note">${t.station}</div><div style="margin-top:6px"><span class="dot" style="background:${ST[t.status][2]}"></span>${ST[t.status][0]}</div></div>`).join("")||"<p>Nəticə tapılmadı.</p>"};
+    $("#q").oninput=draw;$("#fs").onchange=draw;draw();
+    $("#tg").onclick=e=>{const el=e.target.closest(".tt");if(!el)return;const t=TS.find(x=>x.id===el.dataset.ts);
+      const fl=FAULTS.filter(f=>f.ts===t.id);
+      openModal(`<h3>${t.id} · ${t.station}</h3><p>${sBadge(t.status)}</p><p class="note">Son baxış: ${t.last}</p><h4>Nasazlıq qeydləri</h4>${fl.length?fl.map(f=>`<div class="row"><span>${f.text}</span>${badge(f.state,f.state==="açıq"?"bad":"ok")}</div>`).join(""):"<p class='note'>Qeyd yoxdur.</p>"}<p><button class="btn ghost" data-close>Bağla</button> <button class="btn" data-go="ai" data-pre="${t.id} turniketində problem var: ">AI-dan soruş</button></p>`)}}},
+ nasazliqlar:{t:"Nasazlıqlar",icon:"⚠️",r(){
+  return`<div class="bar"><select id="fp"><option value="">Bütün prioritetlər</option>${Object.entries(PRIO).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><select id="fst"><option value="">Bütün hallar</option><option>açıq</option><option>həll olundu</option></select><button class="btn" id="addf">+ Yeni nasazlıq</button></div><div class="card scroll"><table><thead><tr><th>Turniket</th><th>Kateqoriya</th><th>Təsvir</th><th>Prioritet</th><th>Tarix</th><th>Hal</th><th></th></tr></thead><tbody id="fb"></tbody></table></div>`},
+  after(){const draw=()=>{const p=$("#fp").value,s=$("#fst").value;
+    $("#fb").innerHTML=FAULTS.filter(f=>(!p||f.prio===p)&&(!s||f.state===s)).map(f=>`<tr><td>${f.ts}</td><td>${CATS[f.cat]}</td><td>${f.text}</td><td>${badge(PRIO[f.prio][0],PRIO[f.prio][1])}</td><td>${f.date}</td><td>${badge(f.state,f.state==="açıq"?"bad":"ok")}</td><td>${f.state==="açıq"?`<button class="btn sm" data-res="${f.id}">Həll olundu</button>`:""}</td></tr>`).join("")};
+    $("#fp").onchange=draw;$("#fst").onchange=draw;draw();
+    $("#fb").onclick=e=>{const id=e.target.dataset.res;if(!id)return;const f=FAULTS.find(x=>x.id==id);f.state="həll olundu";
+      if(!FAULTS.some(x=>x.ts===f.ts&&x.state==="açıq"))TS.find(t=>t.id===f.ts).status="ok";addEvent(`Nasazlıq həll olundu: ${f.ts}, ${f.text}`);draw()};
+    $("#addf").onclick=()=>openModal(`<h3>Yeni nasazlıq</h3><div style="display:grid;gap:10px"><select id="nt">${TS.map(t=>`<option>${t.id}</option>`).join("")}</select><select id="nc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><select id="np">${Object.entries(PRIO).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><input id="nx" placeholder="Qısa təsvir"><div><button class="btn" id="ns">Yadda saxla</button> <button class="btn ghost" data-close>Ləğv et</button></div></div>`);
+    $("#mbody").onclick=e=>{if(e.target.id!=="ns")return;const tx=$("#nx").value.trim();if(!tx){$("#nx").focus();return}
+      createFault($("#nt").value,$("#nc").value,$("#np").value,tx);closeModal();render();};}},
+ ai:{t:"AI Texniki Köməkçi",icon:"🤖",r(){
+  return`<div class="card chat"><div class="msgs" id="msgs"></div><div class="chips" id="chips">${["Kart oxuyucu kartı tanımır, bip səsi gəlir","Qapı qolu sıxılır və ilişir","Turniketdən tüstü iyi gəlir","Ekran donur və şəbəkə əlaqəsi kəsilir"].map(x=>`<button>${x}</button>`).join("")}</div><div class="send"><textarea id="inp" placeholder="Turniketdə müşahidə etdiyiniz problemi yazın..."></textarea><button class="btn" id="go">Göndər</button></div></div>`},
+  after(){const box=$("#msgs");
+    if(!PAGES.ai.hist.length)PAGES.ai.hist.push({a:1,h:"Salam! Mən TurniketAI köməkçisiyəm. Problemi təsvir edin, mən kateqoriyanı, mümkün səbəbləri və ilkin təhlükəsiz yoxlamaları izah edim. Mən yalnız məlumat verirəm, real turniketlərə qoşulmuram."});
+    const paint=()=>{box.innerHTML=PAGES.ai.hist.map(m=>`<div class="m ${m.a?"":"u"}">${m.h}</div>`).join("");box.scrollTop=box.scrollHeight};paint();
+    const send=async t=>{t=t.trim();if(!t)return;PAGES.ai.hist.push({h:t.replace(/</g,"&lt;")});$("#inp").value="";PAGES.ai.hist.push({a:1,h:"Analiz edilir…"});paint();
+      const a=await AIProvider.ask(t);PAGES.ai.hist.pop();PAGES.ai.hist.push({a:1,h:renderAnswer(a,t)});paint()};
+    $("#go").onclick=()=>send($("#inp").value);
+    $("#inp").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#inp").value)}};
+    $("#chips").onclick=e=>{if(e.target.tagName==="BUTTON")send(e.target.textContent)};
+    box.onclick=e=>{const d=e.target.dataset.log;if(!d)return;const[c,p]=d.split("|");
+      openModal(`<h3>Nasazlığı qeydə al</h3><select id="nt" style="width:100%">${TS.map(t=>`<option>${t.id}</option>`).join("")}</select><p><button class="btn" id="ok2">Qeydə al</button> <button class="btn ghost" data-close>Ləğv et</button></p>`);
+      $("#ok2").onclick=()=>{const last=[...PAGES.ai.hist].reverse().find(m=>!m.a);createFault($("#nt").value,c,p,last?last.h.slice(0,80):"AI analizi əsasında");closeModal();PAGES.ai.hist.push({a:1,h:"Qeyd əlavə olundu. Nasazlıqlar bölməsində görə bilərsiniz."});paint()}}},hist:[]},
+ tarix:{t:"Texniki tarixçə",icon:"🕘",r(){return`<div class="card"><div class="tl">${EVENTS.map(e=>`<div>${e.t}<br><small>${e.d}</small></div>`).join("")}</div></div>`}},
+ hesabat:{t:"Hesabatlar",icon:"📄",r(){
+  const open=FAULTS.filter(f=>f.state==="açıq").length,done=FAULTS.length-open;
+  return`<div class="bar noprint"><button class="btn" onclick="window.print()">Çap et / PDF</button></div><div class="grid g4"><div class="card stat"><div class="l">Ümumi qeyd</div><div class="n">${FAULTS.length}</div></div><div class="card stat bad"><div class="l">Açıq</div><div class="n">${open}</div></div><div class="card stat ok"><div class="l">Həll olunan</div><div class="n">${done}</div></div><div class="card stat warn"><div class="l">Kritik</div><div class="n">${FAULTS.filter(f=>f.prio==="crit"&&f.state==="açıq").length}</div></div></div>
+  <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Kateqoriyalar üzrə</h3>${bars(catCounts())}</div><div class="card"><h3>Stansiyalar üzrə nasazlıq</h3><table>${STATIONS.map(s=>`<tr><td>${s}</td><td>${TS.filter(t=>t.station===s&&t.status!=="ok").length}</td></tr>`).join("")}</table></div></div>`}},
+ param:{t:"Parametrlər",icon:"⚙️",r(){
+  const s=SET;return`<div class="card" style="max-width:640px">${[["light","Açıq mövzu (standart: tünd)"],["notif","Kritik nasazlıq bildirişləri"],["autolog","AI təhlillərini tarixçəyə yaz"]].map(([k,l])=>`<div class="row"><span>${l}</span><div class="sw ${s[k]?"on":""}" data-sw="${k}" role="switch" aria-checked="${!!s[k]}"></div></div>`).join("")}
+  <div class="row"><span>Interfeys dili</span><span class="pill">Azərbaycan dili</span></div>
+  <div style="padding-top:12px"><label class="note">AI xidməti ünvanı (gələcək inteqrasiya üçün)</label><input id="api" style="width:100%;margin-top:6px" placeholder="https://server-unvani/api/analyze" value="${s.api||""}"><p class="note">Demo rejimdə yerli qaydalar işləyir. Real API açarı yalnız server tərəfdə saxlanmalıdır.</p></div></div>`},
+  after(){document.querySelectorAll("[data-sw]").forEach(el=>el.onclick=()=>{SET[el.dataset.sw]=!SET[el.dataset.sw];save();applyTheme();render()});$("#api").onchange=e=>{SET.api=e.target.value;save()}}}
+};
+const ORDER=[["dashboard"],["turniketler"],["nasazliqlar"],["ai"],["tarix"],["hesabat"],["param"]];
+function createFault(ts,cat,prio,text){
+  FAULTS.unshift({id:Date.now(),ts,cat,prio,text,date:new Date().toISOString().slice(0,10),state:"açıq"});
+  TS.find(t=>t.id===ts).status=prio==="low"?"check":"fault";addEvent(`Nasazlıq qeydə alındı: ${ts}, ${text}`);
+}
+/* ===== Settings, routing ===== */
+let SET={light:false,notif:true,autolog:true};
+try{Object.assign(SET,JSON.parse(localStorage.getItem("tai")||"{}"))}catch(e){}
+function save(){try{localStorage.setItem("tai",JSON.stringify(SET))}catch(e){}}
+function applyTheme(){document.documentElement.dataset.theme=SET.light?"light":"dark"}
+function render(){
+  const k=PAGES[(location.hash||"#dashboard").slice(1)]?(location.hash||"#dashboard").slice(1):"dashboard",p=PAGES[k];
+  $("#title").textContent=p.t;$("#view").innerHTML=p.r();if(p.after)p.after();
+  $("#nav").innerHTML=ORDER.map(([x])=>`<button class="${x===k?"on":""}" data-go="${x}">${PAGES[x].icon} ${PAGES[x].t}</button>`).join("");
+  $("#side").classList.remove("open");
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;closeModal();
+  if(g.dataset.pre)PAGES.ai.pre=g.dataset.pre;
+  if(location.hash==="#"+g.dataset.go)render();else location.hash=g.dataset.go;
+  if(g.dataset.pre)setTimeout(()=>{const i=$("#inp");if(i){i.value=g.dataset.pre;i.focus()}},50)});
+$("#burger").onclick=()=>$("#side").classList.toggle("open");
+window.addEventListener("hashchange",render);
+setInterval(()=>$("#clock").textContent=new Date().toLocaleString("az-AZ",{dateStyle:"medium",timeStyle:"short"}),1000);
+$("#clock").textContent=new Date().toLocaleString("az-AZ",{dateStyle:"medium",timeStyle:"short"});
+applyTheme();render();
+</script>
+</body>
+</html>
